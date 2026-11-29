@@ -63,7 +63,7 @@
     <RemoveDir Directories="$(StageDir)" />
     <MakeDir Directories="$(StageDir)" />
     <ItemGroup>
-      <PackageDll Include="$(OutDir)*.dll" />
+      <PackageDll Include="$(OutDir)DiscordPresence.dll;$(OutDir)DiscordRPC.dll;$(OutDir)Newtonsoft.Json.dll" />
       <PackageMeta Include="$(MSBuildProjectDirectory)\Thunderstore\manifest.json;$(MSBuildProjectDirectory)\Thunderstore\README.md;$(MSBuildProjectDirectory)\Thunderstore\CHANGELOG.md;$(MSBuildProjectDirectory)\Thunderstore\icon.png" />
     </ItemGroup>
     <Copy SourceFiles="@(PackageDll);@(PackageMeta)" DestinationFolder="$(StageDir)" />

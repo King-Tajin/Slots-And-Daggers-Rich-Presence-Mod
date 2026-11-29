@@ -17,3 +17,8 @@
 
 ### Fixed
 - Repeated errors are now logged once each instead of only the first one
+
+## 0.6.4
+
+### Fixed
+- The Thunderstore package now only includes DiscordPresence.dll, DiscordRPC.dll and Newtonsoft.Json.dll instead of every DLL in the build output.
