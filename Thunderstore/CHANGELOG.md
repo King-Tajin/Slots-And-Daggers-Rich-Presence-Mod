@@ -1,13 +1,8 @@
 # Changelog
 
-## 0.6.1
+## 0.6.4
 
-- Prepared for Thunderstore release.
-
-## 0.6.2
-
-- Changed mod logo.
-- Created a build script for Thunderstore releases.
+- The Thunderstore package now only includes DiscordPresence.dll, DiscordRPC.dll and Newtonsoft.Json.dll instead of every DLL in the build output.
 
 ## 0.6.3
 
@@ -18,7 +13,11 @@
 ### Fixed
 - Repeated errors are now logged once each instead of only the first one
 
-## 0.6.4
+## 0.6.2
 
-### Fixed
-- The Thunderstore package now only includes DiscordPresence.dll, DiscordRPC.dll and Newtonsoft.Json.dll instead of every DLL in the build output.
+- Changed mod logo.
+- Created a build script for Thunderstore releases.
+
+## 0.6.1
+
+- Prepared for Thunderstore release.
