@@ -4,7 +4,7 @@
 
 - Health now shows a multiplier for revives left
 - The Discord display now shows "Paused" after the game has been paused for 20 seconds
-- Added new config option for the puase and revive display options
+- Added new config option for the pause and revive display options
 
 ## 0.6.4
 
