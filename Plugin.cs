@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace DiscordPresence
 {
-    [BepInPlugin("com.king_tajin.discordpresence", "Discord Presence", "0.6.4")]
+    [BepInPlugin("com.king_tajin.discordpresence", "Discord Presence", "0.6.5")]
     [BepInProcess("Slots and Daggers.exe")]
     public class Plugin : BaseUnityPlugin
     {
@@ -18,6 +18,9 @@ namespace DiscordPresence
         private ConfigEntry<bool> showEnemyImage;
         private ConfigEntry<bool> showHealth;
         private ConfigEntry<bool> showScore;
+        private ConfigEntry<bool> showRevives;
+        private ConfigEntry<bool> showPaused;
+        private ConfigEntry<float> pausedAfterSeconds;
         private ConfigEntry<float> pollInterval;
         private ConfigEntry<float> minUpdateInterval;
         private ConfigEntry<float> enemyLingerSeconds;
@@ -40,6 +43,7 @@ namespace DiscordPresence
         private string lastEnemy;
         private string lastLoggedNameIssue;
         private bool runActive;
+        private float pausedSince = -1f;
 
         private void Awake()
         {
@@ -48,6 +52,9 @@ namespace DiscordPresence
             showEnemyImage = Config.Bind("Display", "ShowEnemyImage", true, "Show the art of the enemy you are fighting");
             showHealth = Config.Bind("Display", "ShowHealth", true, "Show player health as a percentage in the presence");
             showScore = Config.Bind("Display", "ShowScore", true, "Show the current score in the presence");
+            showRevives = Config.Bind("Display", "ShowRevives", true, "Show a multiplier after the health percentage for revives left, for example x2 for one revive");
+            showPaused = Config.Bind("Display", "ShowPaused", true, "Show that the game is paused after being paused for a while");
+            pausedAfterSeconds = Config.Bind("Display", "PausedAfterSeconds", 20f, new ConfigDescription("How long the game must stay paused before the presence says Paused", new AcceptableValueRange<float>(0f, 600f)));
             pollInterval = Config.Bind("Display", "PollIntervalSeconds", 2f, new ConfigDescription("How often the game state is checked", new AcceptableValueRange<float>(0.5f, 60f)));
             enemyLingerSeconds = Config.Bind("Display", "EnemyLingerSeconds", 8f, new ConfigDescription("How long the last enemy stays shown after a fight ends, before switching to Between fights", new AcceptableValueRange<float>(0f, 120f)));
             minUpdateInterval = Config.Bind("Display", "MinUpdateIntervalSeconds", 5f, new ConfigDescription("Minimum time between presence updates, to stay under Discord rate limits", new AcceptableValueRange<float>(0f, 60f)));
@@ -112,6 +119,7 @@ namespace DiscordPresence
                 case GameState.GameWon:
                 case GameState.DemoWon:
                     runActive = false;
+                    pausedSince = -1f;
                     lingerEnemy = null;
                     Apply("In the menus", null, null);
                     return;
@@ -124,6 +132,7 @@ namespace DiscordPresence
 
             if (!runActive)
             {
+                pausedSince = -1f;
                 lingerEnemy = null;
                 Apply("In the menus", null, null);
                 return;
@@ -132,9 +141,25 @@ namespace DiscordPresence
             bool endless = gm.CurrentGameMode == GameMode.Endless;
             string details = endless ? "Arena" : LevelName();
 
+            if (gm.GamePaused)
+            {
+                if (pausedSince < 0f)
+                {
+                    pausedSince = Time.unscaledTime;
+                }
+            }
+            else
+            {
+                pausedSince = -1f;
+            }
+
             string status;
             string enemy = null;
-            if (state == GameState.UpgradeShop)
+            if (showPaused.Value && pausedSince >= 0f && Time.unscaledTime - pausedSince >= pausedAfterSeconds.Value)
+            {
+                status = "Paused";
+            }
+            else if (state == GameState.UpgradeShop)
             {
                 lingerEnemy = null;
                 status = "Visiting the shop";
@@ -288,6 +313,15 @@ namespace DiscordPresence
                 float max = Main.HealthManager.MaxHealth;
                 int percent = max > 0f ? Mathf.Clamp(Mathf.RoundToInt(Main.HealthManager.CurrentHealth / max * 100f), 0, 100) : 0;
                 result = "HP " + percent + "%";
+
+                if (showRevives.Value)
+                {
+                    int revives = Mathf.Max(0, Main.HealthManager.RevivesLeft);
+                    if (revives > 0)
+                    {
+                        result += " x" + (revives + 1);
+                    }
+                }
             }
 
             if (showScore.Value && Main.ScoreManager != null)

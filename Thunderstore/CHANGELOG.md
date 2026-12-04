@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.5
+
+- Health now shows a multiplier for revives left
+- The Discord display now shows "Paused" after the game has been paused for 20 seconds
+- Added new config option for the puase and revive display options
+
 ## 0.6.4
 
 - The Thunderstore package now only includes DiscordPresence.dll, DiscordRPC.dll and Newtonsoft.Json.dll instead of every DLL in the build output.
